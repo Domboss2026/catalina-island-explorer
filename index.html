@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catalina Island Explorer</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html, body { margin:0; height:100%; font-family:Arial,sans-serif; }
+#map { height:100%; width:100%; background:#dce5e8; }
+.header {
+ position:absolute; top:10px; left:10px; right:10px;
+ z-index:1000; background:rgba(20,35,40,.92);
+ color:white; padding:12px 14px; border-radius:12px;
+ box-shadow:0 2px 12px #0005;
+}
+.header h2 { margin:0; font-size:18px; }
+.header p { margin:4px 0 0; font-size:11px; color:#d4e3e5; }
+.gps {
+ position:absolute; z-index:1000; bottom:25px; right:15px;
+ border:0; border-radius:10px; padding:13px 16px;
+ background:#fff; font-weight:bold; box-shadow:0 2px 10px #0005;
+}
+.leaflet-popup-content { font-size:14px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="header">
+ <h2>🏝 Catalina Island Explorer</h2>
+ <p>Santa Catalina Island · Explore the entire island</p>
+</div>
+<button class="gps" onclick="locateMe()">◎ Find my location</button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map', {
+  zoomControl:true,
+  maxZoom:19
+}).setView([33.385,-118.42],11);
+
+const satellite = L.tileLayer(
+ 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+ {maxZoom:19, attribution:'Tiles © Esri'}
+);
+
+const topo = L.tileLayer(
+ 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+ {maxZoom:17, attribution:'© OpenTopoMap contributors'}
+);
+
+const streets = L.tileLayer(
+ 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+ {maxZoom:19, attribution:'© OpenStreetMap contributors'}
+);
+
+satellite.addTo(map);
+
+L.control.layers({
+ 'Satellite imagery':satellite,
+ 'Topographic map':topo,
+ 'Road map':streets
+}).addTo(map);
+
+const places = [
+ ['Two Harbors',33.444,-118.502,'West End village and harbor'],
+ ['Parsons Landing',33.463,-118.535,'Remote campground and beach'],
+ ['Little Harbor',33.355,-118.405,'Beach and campground'],
+ ['Airport in the Sky',33.404,-118.416,'Catalina airport'],
+ ['Middle Ranch',33.365,-118.365,'Interior ranch area'],
+ ['Black Jack Campground',33.397,-118.375,'Interior campground'],
+ ['Haypress Reservoir area',33.407,-118.457,'Interior island area'],
+ ['Mount Orizaba',33.361,-118.382,'High point of Catalina Island'],
+ ['Silver Peak',33.445,-118.475,'West-central island peak'],
+ ['Avalon',33.342,-118.327,'Main town'],
+ ['East End Quarry area',33.34,-118.265,'Eastern end of the island']
+];
+
+places.forEach(p=>{
+ L.marker([p[1],p[2]])
+ .addTo(map)
+ .bindPopup('<b>'+p[0]+'</b><br>'+p[3]);
+});
+
+function locateMe(){
+ map.locate({setView:true,maxZoom:16,enableHighAccuracy:true});
+}
+map.on('locationfound',e=>{
+ L.circleMarker(e.latlng,{
+  radius:9,color:'#fff',weight:3,fillColor:'#168cff',fillOpacity:1
+ }).addTo(map).bindPopup('Your current location');
+});
+map.on('locationerror',()=>{
+ alert('Location unavailable. Please allow location access in Safari.');
+});
+
+</script>
+</body>
+</html>
